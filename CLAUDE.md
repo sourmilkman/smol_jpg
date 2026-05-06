@@ -1,37 +1,36 @@
 ## Project
-smol jpg — an installable PWA that shrinks JPEG files to a target file size, entirely client-side. Drag-drop a jpeg, pick a target KB, save.
+smol jpg — an installable PWA that shrinks images to a target JPEG file size entirely client-side with no uploads. Supports jpg, png, and heic inputs; all outputs are JPEG.
 
 ## Stack
-Vanilla HTML/CSS/JS, no build step. Service Worker for offline + install. Web APIs: Canvas (`toBlob`), File System Access (`showDirectoryPicker`, `showSaveFilePicker`), `createImageBitmap`, drag-and-drop.
+Vanilla HTML/CSS/JS, no build step or dependencies. Service Worker for offline capability and installability. Web APIs: Canvas (`toBlob`), File System Access API (`showDirectoryPicker`, `showSaveFilePicker`), `createImageBitmap`, drag-and-drop. HEIC decoding via lazy-loaded `heic2any` from jsDelivr CDN.
 
 ## Structure
-- Root: HTML/CSS/JS source files served as-is.
-- `icons/`: app icon (SVG, used by manifest + favicon).
-- No bundler; intended for direct GitHub Pages deploy.
+- **Root:** HTML/CSS/JS source files served directly, no bundler.
+- **`icons/`:** SVG icon for manifest and favicon.
+- Minimal flat layout designed for direct GitHub Pages deployment.
 
 ## Key Files
-- `index.html` — UI markup: drop zone, panel with slider, filename, folder picker, save action.
-- `styles.css` — dark theme, gradient accents, range slider styling.
-- `app.js` — drag/drop handling, compression via canvas with binary-search on quality and downscale fallback, save via FS Access API or download fallback, PWA install prompt + SW registration.
-- `sw.js` — cache-first service worker for offline use.
-- `manifest.webmanifest` — PWA manifest (SVG icon).
-- `icons/icon.svg` — app icon.
-- `README.md` — usage + deploy instructions.
+- **`index.html`** — Drag-drop zone, image preview, target-size slider (KB), optional filename input, folder picker button, save action, install prompt, status display.
+- **`app.js`** — File and drag-drop handlers, format detection (jpg/png/heic), PNG decode via `createImageBitmap`, HEIC lazy-load of `heic2any`, binary-search JPEG quality compression with progressive downscaling, File System Access API save with browser download fallback, PWA install prompt, Service Worker registration.
+- **`styles.css`** — Dark theme with gradient accents, responsive layout, custom range slider styling.
+- **`sw.js`** — Cache-first Service Worker for offline operation.
+- **`manifest.webmanifest`** — PWA manifest for installability.
+- **`icons/icon.svg`** — App icon.
 
 ## Conventions
-- ES modules not used; single global script (`app.js`).
-- Lowercase, terse copy in UI.
-- Compression target is in KB on the slider; internal math uses bytes.
+- Global namespace, no ES modules. DOM accessed via `$()` helper.
+- Lowercase naming, terse status messages via `setStatus(msg, kind)`.
+- Slider target in KB; compression math uses bytes internally.
 - Default filename: `<original>_smol.jpg` when name field is empty.
 
 ## State
-Working. Folder picker requires Chromium; other browsers fall back to download. PNG icons not generated — manifest references SVG only (Chromium 99+ accepts SVG icons for install).
+Fully working. Chromium (Chrome, Edge, Brave, Opera) gets complete feature set including folder picker. Firefox and Safari support drag-drop, compression, and browser download; folder picker falls back to standard download. Service Worker and install prompt require HTTPS or localhost. HEIC decoding requires network on first use (decoder cached by browser thereafter).
 
 ## Commands
-Serve locally for SW + install:
-```
+Serve locally (required for Service Worker and install):
+```bash
 npx serve .
 # or
 python -m http.server 8080
 ```
-Deploy: push to GitHub, enable Pages on `main` / root.
+Deploy to GitHub Pages: push to repo, then enable Pages in **Settings → Pages** with branch `main` / root.

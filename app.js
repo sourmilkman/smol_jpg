@@ -63,22 +63,55 @@ function bindDrop() {
   });
 }
 
+const isHeic = (f) =>
+  /hei[cf]/i.test(f.type) || /\.hei[cf]$/i.test(f.name);
+const isPng = (f) => /png/i.test(f.type) || /\.png$/i.test(f.name);
+const isJpeg = (f) => /jpe?g/i.test(f.type) || /\.jpe?g$/i.test(f.name);
+
+let heicLoader = null;
+function loadHeic2Any() {
+  if (heicLoader) return heicLoader;
+  heicLoader = new Promise((resolve, reject) => {
+    if (window.heic2any) return resolve(window.heic2any);
+    const s = document.createElement("script");
+    s.src = "https://cdn.jsdelivr.net/npm/heic2any@0.0.4/dist/heic2any.min.js";
+    s.onload = () => window.heic2any ? resolve(window.heic2any) : reject(new Error("heic2any failed to load"));
+    s.onerror = () => reject(new Error("couldn't fetch heic decoder — are you online?"));
+    document.head.appendChild(s);
+  });
+  return heicLoader;
+}
+
 async function loadFile(file) {
-  if (!/jpe?g/i.test(file.type) && !/\.jpe?g$/i.test(file.name)) {
-    setStatus("please choose a .jpg or .jpeg file", "err");
+  if (!isJpeg(file) && !isPng(file) && !isHeic(file)) {
+    setStatus("please choose a .jpg, .png, or .heic file", "err");
     return;
   }
   currentFile = file;
   setStatus("");
   panel.classList.remove("hidden");
-
-  const url = URL.createObjectURL(file);
-  thumb.src = url;
   origSize.textContent = fmtBytes(file.size);
+
+  // Convert HEIC → JPEG blob for preview + decoding.
+  let displayBlob = file;
+  if (isHeic(file)) {
+    setStatus("decoding HEIC…");
+    try {
+      const heic2any = await loadHeic2Any();
+      const out = await heic2any({ blob: file, toType: "image/jpeg", quality: 0.95 });
+      displayBlob = Array.isArray(out) ? out[0] : out;
+      setStatus("");
+    } catch (e) {
+      setStatus(e.message || "couldn't decode HEIC", "err");
+      return;
+    }
+  }
+
+  thumb.src = URL.createObjectURL(displayBlob);
 
   try {
     if (currentBitmap) currentBitmap.close?.();
-    currentBitmap = await createImageBitmap(file);
+    currentBitmap = await createImageBitmap(displayBlob);
     origDims.textContent = `${currentBitmap.width} × ${currentBitmap.height}`;
   } catch {
     origDims.textContent = "—";

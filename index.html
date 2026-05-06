@@ -14,16 +14,16 @@
   <main class="app">
     <header class="hero">
       <h1>smol <span>jpg</span></h1>
-      <p>drag a jpeg in, pick a target size, save it tiny.</p>
+      <p>drop a jpg, png, or heic — pick a target size, save it tiny.</p>
     </header>
 
     <section id="drop" class="drop" tabindex="0" aria-label="Drop a JPEG here">
-      <input id="file" type="file" accept="image/jpeg,image/jpg" hidden />
+      <input id="file" type="file" accept="image/jpeg,image/jpg,image/png,image/heic,image/heif,.jpg,.jpeg,.png,.heic,.heif" hidden />
       <div class="drop-inner">
         <svg viewBox="0 0 24 24" width="44" height="44" aria-hidden="true">
           <path fill="currentColor" d="M12 3a1 1 0 0 1 .7.3l4 4a1 1 0 1 1-1.4 1.4L13 6.4V15a1 1 0 1 1-2 0V6.4L8.7 8.7a1 1 0 1 1-1.4-1.4l4-4A1 1 0 0 1 12 3Zm-7 14a1 1 0 0 1 1 1v1h12v-1a1 1 0 1 1 2 0v2a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-2a1 1 0 0 1 1-1Z"/>
         </svg>
-        <p><strong>drop a jpeg</strong> or click to choose</p>
+        <p><strong>drop a jpg, png, or heic</strong> or click to choose</p>
         <p class="hint">stays on your device — nothing uploaded</p>
       </div>
     </section>

@@ -1,10 +1,11 @@
 # smol jpg
 
-A tiny installable PWA that shrinks JPEG files to a target size. Drag a jpeg in, pick a size with the slider, save it. All processing happens locally in your browser — nothing is uploaded.
+A tiny installable PWA that shrinks images to a target JPEG file size. Drag a jpg, png, or heic in, pick a size with the slider, save it. All processing happens locally in your browser — nothing is uploaded.
 
 ## Features
 
-- Drag-and-drop (or click) to load a `.jpg` / `.jpeg`
+- Drag-and-drop (or click) to load `.jpg` / `.jpeg`, `.png`, or `.heic` / `.heif`
+- PNG and HEIC inputs are decoded and re-encoded to JPEG (HEIC decoder is loaded on demand from a CDN the first time you drop a HEIC file)
 - Slider to pick a target size in KB (live size estimate)
 - Optional custom file name (defaults to `<original>_smol.jpg`)
 - Optional save folder via the File System Access API (Chromium); falls back to a normal browser download elsewhere
