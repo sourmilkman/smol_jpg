@@ -1,4 +1,4 @@
-const CACHE = "smol-jpg-v1";
+const CACHE = "smol-jpg-v1.1.0";
 const ASSETS = [
   "./",
   "./index.html",
